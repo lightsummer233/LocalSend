@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'server.dart';
@@ -9,6 +9,7 @@ part of 'server.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -291,7 +292,7 @@ as RegisterDtoV2,
 
 
 class RsServerEvent_PrepareUpload extends RsServerEvent {
-  const RsServerEvent_PrepareUpload({required this.sessionId, required this.ip, required this.info, this.certFingerprint, required final  Map<String, FileDto> files}): _files = files,super._();
+  const RsServerEvent_PrepareUpload({required this.sessionId, required this.ip, required this.info, this.certFingerprint, required  Map<String, FileDto> files}): _files = files,super._();
   
 
 /// The session ID the upload session will have when the request is accepted.
@@ -788,7 +789,7 @@ as FileDto,
 
 
 class RsServerEvent_Show extends RsServerEvent {
-  const RsServerEvent_Show({required final  List<String> args}): _args = args,super._();
+  const RsServerEvent_Show({required  List<String> args}): _args = args,super._();
   
 
 /// Command-line arguments forwarded by the other application instance.
@@ -1127,7 +1128,7 @@ String toString() {
 
 
 class WebMode_Download extends WebMode {
-  const WebMode_Download({required final  Map<String, FileDto> files, this.pin}): _files = files,super._();
+  const WebMode_Download({required  Map<String, FileDto> files, this.pin}): _files = files,super._();
   
 
 /// The metadata of the files offered for download, mapped by file ID.

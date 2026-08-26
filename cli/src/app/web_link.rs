@@ -9,11 +9,13 @@ use super::App;
 use crate::picker::PickerTarget;
 use crate::ui::Category;
 use crate::util;
-use localsend::http::server::web::{WebConfig, WebMode as CoreWebMode, WebDownloadConfig, WebDownloadEvent};
+use localsend::http::server::web::{
+    WebConfig, WebDownloadConfig, WebDownloadEvent, WebMode as CoreWebMode,
+};
 use localsend::http::server::{ServerConfigV2, start_with_port};
 use localsend::model::transfer::FileContent;
-use qrcode::{EcLevel, QrCode};
 use qrcode::render::unicode;
+use qrcode::{EcLevel, QrCode};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -155,7 +157,8 @@ impl App {
     /// code (light on dark), which phone scanners accept.
     fn web_qr(&self) -> Option<String> {
         let address = self.server.local_addresses().into_iter().next()?;
-        let code = QrCode::with_error_correction_level(format!("http://{address}"), EcLevel::L).ok()?;
+        let code =
+            QrCode::with_error_correction_level(format!("http://{address}"), EcLevel::L).ok()?;
         Some(code.render::<unicode::Dense1x2>().quiet_zone(false).build())
     }
 

@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 env:
-  FLUTTER_VERSION: "3.41.9"
+  FLUTTER_VERSION: "3.47.1"
 
 jobs:
   format:
@@ -182,4 +182,3 @@ jobs:
           else
             echo "Toolchain versions match."
           fi
-

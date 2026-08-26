@@ -1,3 +1,14 @@
+buildscript {
+    dependencies {
+        // AGP 9 supports independently upgrading the KGP runtime used by built-in Kotlin.
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.10"
+    }
+}
+
+plugins {
+    id "org.jetbrains.kotlin.android" apply false
+}
+
 allprojects {
     repositories {
         google()
@@ -10,6 +21,23 @@ subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
 
+// device_apps still calls the jcenter() shortcut removed by Gradle 9. Its
+// AndroidX dependency is available from Maven Central.
+allprojects {
+    repositories.metaClass.jcenter = { -> delegate.mavenCentral() }
+}
+project(":device_apps") {
+    buildscript.repositories.metaClass.jcenter = { -> delegate.mavenCentral() }
+}
+
+// The app opts into built-in Kotlin module by module. Flutter plugin modules
+// retain the external Kotlin plugin until their build scripts are compatible.
+subprojects {
+    plugins.withId("com.android.library") {
+        pluginManager.apply("org.jetbrains.kotlin.android")
+    }
+}
+
 // temporary fix to keep using device_apps
 // https://stackoverflow.com/questions/69033022/message-error-resource-androidattr-lstar-not-found
 subprojects {
@@ -17,8 +45,9 @@ subprojects {
         if (project.plugins.hasPlugin("com.android.application") ||
                 project.plugins.hasPlugin("com.android.library")) {
             project.android {
-                compileSdkVersion 36
-                buildToolsVersion "36.0.0"
+                compileSdkVersion 37
+                buildToolsVersion "37.0.0"
+                ndkVersion "29.0.14206865"
             }
         }
     }

@@ -36,11 +36,9 @@ Terminal=false
         await setLaunchAtLoginMinimized(startHidden);
         return true;
       case TargetPlatform.windows:
-        _getWindowsRegistryKey().createValue(
-          RegistryValue.string(
-            _windowsRegistryKeyValue,
-            '"${Platform.resolvedExecutable}"${startHidden ? ' $startHiddenFlag' : ''}',
-          ),
+        _getWindowsRegistryKey().setValue(
+          _windowsRegistryKeyValue,
+          RegistryValue.string('"${Platform.resolvedExecutable}"${startHidden ? ' $startHiddenFlag' : ''}'),
         );
         return true;
       default:
@@ -63,7 +61,7 @@ Future<bool> disableAutoStart() async {
         await setLaunchAtLogin(false);
         break;
       case TargetPlatform.windows:
-        _getWindowsRegistryKey().deleteValue(_windowsRegistryKeyValue);
+        _getWindowsRegistryKey().removeValue(_windowsRegistryKeyValue);
         break;
       default:
         break;
@@ -83,7 +81,7 @@ Future<bool> isAutoStartEnabled() async {
     case TargetPlatform.macOS:
       return await getLaunchAtLogin();
     case TargetPlatform.windows:
-      return _getWindowsRegistryKey().getStringValue(_windowsRegistryKeyValue)?.contains(Platform.resolvedExecutable) ?? false;
+      return _getWindowsRegistryKey().getString(_windowsRegistryKeyValue)?.contains(Platform.resolvedExecutable) ?? false;
     default:
       return false;
   }
@@ -101,7 +99,7 @@ Future<bool> isAutoStartHidden() async {
     case TargetPlatform.macOS:
       return await getLaunchAtLoginMinimized();
     case TargetPlatform.windows:
-      return _getWindowsRegistryKey().getStringValue(_windowsRegistryKeyValue)?.contains(startHiddenFlag) ?? false;
+      return _getWindowsRegistryKey().getString(_windowsRegistryKeyValue)?.contains(startHiddenFlag) ?? false;
     default:
       return false;
   }
@@ -110,10 +108,9 @@ Future<bool> isAutoStartHidden() async {
 const _windowsRegistryKeyValue = 'LocalSend';
 
 RegistryKey _getWindowsRegistryKey() {
-  return Registry.openPath(
-    RegistryHive.currentUser,
-    path: r'Software\Microsoft\Windows\CurrentVersion\Run',
-    desiredAccessRights: AccessRights.allAccess,
+  return CURRENT_USER.open(
+    r'Software\Microsoft\Windows\CurrentVersion\Run',
+    config: const RegistryOpenConfig(access: RegistryAccess.all),
   );
 }
 
