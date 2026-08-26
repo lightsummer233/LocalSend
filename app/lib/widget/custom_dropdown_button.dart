@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A [DropdownButton] with a custom theme.
 /// Currently, there is no easy way to apply color and border radius to all [DropdownButton].
