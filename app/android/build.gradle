@@ -1,7 +1,12 @@
-allprojects {
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+buildscript {
     repositories {
-        google()
         mavenCentral()
+    }
+    dependencies {
+        // AGP 9 supports independently upgrading the KGP runtime used by built-in Kotlin.
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.5.0"
     }
 }
 
@@ -10,20 +15,52 @@ subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
 
-// temporary fix to keep using device_apps
-// https://stackoverflow.com/questions/69033022/message-error-resource-androidattr-lstar-not-found
+// The app opts into built-in Kotlin module by module. Flutter plugin modules
+// retain the external Kotlin plugin until their build scripts are compatible.
+subprojects {
+    plugins.withId("com.android.library") {
+        pluginManager.apply("org.jetbrains.kotlin.android")
+    }
+}
+
+// device_apps still calls the jcenter() shortcut removed by Gradle 9. Its
+// AndroidX dependency is available from Maven Central.
+allprojects {
+    repositories.metaClass.jcenter = { -> delegate.mavenCentral() }
+}
+project(":device_apps") {
+    buildscript.repositories.metaClass.jcenter = { -> delegate.mavenCentral() }
+}
+
 subprojects {
     afterEvaluate { project ->
+        // temporary fix to keep using device_apps
+        // https://stackoverflow.com/questions/69033022/message-error-resource-androidattr-lstar-not-found
         if (project.plugins.hasPlugin("com.android.application") ||
                 project.plugins.hasPlugin("com.android.library")) {
             project.android {
-                compileSdkVersion 36
-                buildToolsVersion "36.0.0"
+                compileSdk {
+                    version = release(37) {
+                        minorApiLevel = 2
+                    }
+                }
+                buildToolsVersion "37.0.0"
+
+                compileOptions {
+                    sourceCompatibility JavaVersion.VERSION_21
+                    targetCompatibility JavaVersion.VERSION_21
+                }
+            }
+        }
+        if (project.plugins.hasPlugin("org.jetbrains.kotlin.android")) {
+            project.kotlin {
+                compilerOptions {
+                    jvmTarget = JvmTarget.JVM_21
+                }
             }
         }
     }
 }
-
 
 // Disable the linker build-id in the "jni" pub package's native library.
 // https://github.com/localsend/localsend/issues/3219
