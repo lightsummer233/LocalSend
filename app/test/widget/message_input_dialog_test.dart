@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/widget/dialogs/message_input_dialog.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('can submit a message with large text and the keyboard open', (tester) async {

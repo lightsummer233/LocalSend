@@ -1,22 +1,24 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/color_mode.dart';
 import 'package:localsend_app/provider/device_info_provider.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:localsend_app/util/ui/dynamic_colors.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:yaru/yaru.dart' as yaru;
 
 final _borderRadius = BorderRadius.circular(5);
 
 ThemeData getTheme(ColorMode colorMode, Color customColor, Brightness brightness, DynamicColors? dynamicColors, {required bool isTv}) {
-  final theme = colorMode == ColorMode.yaru ? _getYaruTheme(brightness) : _getLocalSendTheme(colorMode, customColor, brightness, dynamicColors);
+  final theme = _getLocalSendTheme(colorMode, customColor, brightness, dynamicColors);
   return isTv ? _withFocusRing(theme) : theme;
 }
 
 ThemeData _getLocalSendTheme(ColorMode colorMode, Color customColor, Brightness brightness, DynamicColors? dynamicColors) {
-  final colorScheme = _determineColorScheme(colorMode, customColor, brightness, dynamicColors);
+  final colorScheme = colorMode == ColorMode.yaru
+    ? _getYaruColorScheme(brightness)
+    : _determineColorScheme(colorMode, customColor, brightness, dynamicColors);
 
   final lightInputBorder = OutlineInputBorder(
     borderSide: BorderSide(color: colorScheme.secondaryContainer),
@@ -188,48 +190,58 @@ ColorScheme _determineColorScheme(ColorMode mode, Color customColor, Brightness 
   return colorScheme ?? defaultColorScheme;
 }
 
-ThemeData _getYaruTheme(Brightness brightness) {
+ColorScheme _getYaruColorScheme(Brightness brightness) {
   final baseTheme = brightness == Brightness.light ? yaru.yaruLight : yaru.yaruDark;
-  final colorScheme = baseTheme.colorScheme;
+  final legacy = baseTheme.colorScheme;
 
-  final lightInputBorder = OutlineInputBorder(
-    borderSide: BorderSide(color: colorScheme.secondaryContainer),
-    borderRadius: _borderRadius,
-  );
-
-  final darkInputBorder = OutlineInputBorder(
-    borderSide: BorderSide(color: colorScheme.secondaryContainer),
-    borderRadius: _borderRadius,
-  );
-
-  InputDecorationThemeData;
-
-  return baseTheme.copyWith(
-    // same density on all platforms so desktop matches mobile (defaults to compact on desktop)
-    visualDensity: VisualDensity.standard,
-    navigationBarTheme: colorScheme.brightness == Brightness.dark
-        ? NavigationBarThemeData(
-            iconTheme: WidgetStateProperty.all(const IconThemeData(color: Colors.white)),
-          )
-        : null,
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: colorScheme.secondaryContainer,
-      border: colorScheme.brightness == Brightness.light ? lightInputBorder : darkInputBorder,
-      focusedBorder: colorScheme.brightness == Brightness.light ? lightInputBorder : darkInputBorder,
-      enabledBorder: colorScheme.brightness == Brightness.light ? lightInputBorder : darkInputBorder,
-      contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
-    ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        foregroundColor: colorScheme.brightness == Brightness.dark ? Colors.white : null,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      ),
-    ),
-    textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      ),
-    ),
+  return ColorScheme.fromSeed(
+    seedColor: legacy.primary,
+    brightness: legacy.brightness,
+    primary: legacy.primary,
+    onPrimary: legacy.onPrimary,
+    primaryContainer: legacy.primaryContainer,
+    onPrimaryContainer: legacy.onPrimaryContainer,
+    primaryFixed: legacy.primaryFixed,
+    primaryFixedDim: legacy.primaryFixedDim,
+    onPrimaryFixed: legacy.onPrimaryFixed,
+    onPrimaryFixedVariant: legacy.onPrimaryFixedVariant,
+    secondary: legacy.secondary,
+    onSecondary: legacy.onSecondary,
+    secondaryContainer: legacy.secondaryContainer,
+    onSecondaryContainer: legacy.onSecondaryContainer,
+    secondaryFixed: legacy.secondaryFixed,
+    secondaryFixedDim: legacy.secondaryFixedDim,
+    onSecondaryFixed: legacy.onSecondaryFixed,
+    onSecondaryFixedVariant: legacy.onSecondaryFixedVariant,
+    tertiary: legacy.tertiary,
+    onTertiary: legacy.onTertiary,
+    tertiaryContainer: legacy.tertiaryContainer,
+    onTertiaryContainer: legacy.onTertiaryContainer,
+    tertiaryFixed: legacy.tertiaryFixed,
+    tertiaryFixedDim: legacy.tertiaryFixedDim,
+    onTertiaryFixed: legacy.onTertiaryFixed,
+    onTertiaryFixedVariant: legacy.onTertiaryFixedVariant,
+    error: legacy.error,
+    onError: legacy.onError,
+    errorContainer: legacy.errorContainer,
+    onErrorContainer: legacy.onErrorContainer,
+    surface: legacy.surface,
+    onSurface: legacy.onSurface,
+    surfaceDim: legacy.surfaceDim,
+    surfaceBright: legacy.surfaceBright,
+    surfaceContainerLowest: legacy.surfaceContainerLowest,
+    surfaceContainerLow: legacy.surfaceContainerLow,
+    surfaceContainer: legacy.surfaceContainer,
+    surfaceContainerHigh: legacy.surfaceContainerHigh,
+    surfaceContainerHighest: legacy.surfaceContainerHighest,
+    onSurfaceVariant: legacy.onSurfaceVariant,
+    outline: legacy.outline,
+    outlineVariant: legacy.outlineVariant,
+    shadow: legacy.shadow,
+    scrim: legacy.scrim,
+    inverseSurface: legacy.inverseSurface,
+    onInverseSurface: legacy.onInverseSurface,
+    inversePrimary: legacy.inversePrimary,
+    surfaceTint: legacy.surfaceTint,
   );
 }
